@@ -19,7 +19,7 @@ List endpoints take `limit` and `after`. The response carries cursors:
 Send the `after` cursor back to get the next page. Stop when no `after` cursor is returned.
 
 ```bash
-curl "https://qa.api.adlyfy.dev/api/v1/meta/campaigns?adAccountId=act_1234567890&limit=50&after=MjQZD" \
+curl "https://api.adlyfy.dev/api/v1/meta/campaigns?adAccountId=act_1234567890&limit=50&after=MjQZD" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN"
 ```

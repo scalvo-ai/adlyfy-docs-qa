@@ -5,7 +5,7 @@ Read clicks, impressions and cost for an active Google Ads account.
 ## Structured query [#structured-query]
 
 ```bash
-curl -G "https://qa.api.adlyfy.dev/api/v1/google/insights" \
+curl -G "https://api.adlyfy.dev/api/v1/google/insights" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   --data-urlencode "adAccountId=1234567890" \
@@ -35,7 +35,7 @@ curl -G "https://qa.api.adlyfy.dev/api/v1/google/insights" \
 For anything the structured fields do not cover, send a Google Ads Query Language query in `raw_query`:
 
 ```bash
-curl -G "https://qa.api.adlyfy.dev/api/v1/google/insights" \
+curl -G "https://api.adlyfy.dev/api/v1/google/insights" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   --data-urlencode "adAccountId=1234567890" \

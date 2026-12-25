@@ -14,7 +14,7 @@ Only `POST /auth/token` works with the API key alone.
 Call this from your server whenever you need to act for one of your users. The first call for a new `externalUserId` creates that external user.
 
 ```bash
-curl -X POST "https://qa.api.adlyfy.dev/api/v1/auth/token" \
+curl -X POST "https://api.adlyfy.dev/api/v1/auth/token" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "externalUserId": "user-123" }'
@@ -37,7 +37,7 @@ The access token is short-lived. The refresh token lasts longer and is used only
 When a call returns `401`, send the refresh token as the bearer token:
 
 ```bash
-curl "https://qa.api.adlyfy.dev/api/v1/auth/refresh-token" \
+curl "https://api.adlyfy.dev/api/v1/auth/refresh-token" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer YOUR_REFRESH_TOKEN"
 ```

@@ -3,7 +3,7 @@
 Read daily spend and results for an active TikTok advertiser account.
 
 ```bash
-curl -G "https://qa.api.adlyfy.dev/api/v1/tiktok/insights" \
+curl -G "https://api.adlyfy.dev/api/v1/tiktok/insights" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   --data-urlencode "adAccountId=7000000000000000001" \

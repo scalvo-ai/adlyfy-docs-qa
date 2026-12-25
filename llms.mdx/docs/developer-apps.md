@@ -2,9 +2,12 @@
 
 Before your users can connect an ad account, register your own developer app for each platform you use. Add each app in the Adlyfy portal under its platform.
 
+
 <Callout type="info">
 Your app works for accounts you and your testers manage as soon as it is created. Platform review is needed only before other businesses use it.
 </Callout>
+
+
 
 ## Redirect URIs [#redirect-uris]
 
@@ -12,9 +15,9 @@ Each platform sends the user back to Adlyfy after consent. Add the matching URI 
 
 | Platform | Redirect URI |
 | --- | --- |
-| Meta | `https://qa.api.adlyfy.dev/api/v1/meta/redirect/callback` |
-| Google Ads | `https://qa.api.adlyfy.dev/api/v1/google/redirect/callback` |
-| TikTok | `https://qa.api.adlyfy.dev/api/v1/tiktok/redirect/callback` |
+| Meta | `https://api.adlyfy.dev/api/v1/meta/redirect/callback` |
+| Google Ads | `https://api.adlyfy.dev/api/v1/google/redirect/callback` |
+| TikTok | `https://api.adlyfy.dev/api/v1/tiktok/redirect/callback` |
 
 The portal shows the same URI when you add an app.
 

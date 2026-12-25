@@ -96,7 +96,7 @@
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -3287,7 +3287,7 @@
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -12538,6 +12538,12 @@
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -12686,6 +12692,12 @@
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,

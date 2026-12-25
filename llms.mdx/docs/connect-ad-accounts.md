@@ -14,7 +14,7 @@ Your app ──GET /connections──▶ ad accounts ──POST /ads-accounts/ac
 With the user's [access token](/docs/authentication), ask Adlyfy for the platform's consent URL. `redirect` is the page in your app the user lands on when the flow ends.
 
 ```bash
-curl -X POST "https://qa.api.adlyfy.dev/api/v1/connections" \
+curl -X POST "https://api.adlyfy.dev/api/v1/connections" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
@@ -44,7 +44,7 @@ Adlyfy finishes the token exchange and sends the browser to your `redirect` URL 
 ## 4. List the ad accounts [#4-list-the-ad-accounts]
 
 ```bash
-curl "https://qa.api.adlyfy.dev/api/v1/connections" \
+curl "https://api.adlyfy.dev/api/v1/connections" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN"
 ```
@@ -72,7 +72,7 @@ For Google Ads, `GET /google/list-accessible-accounts` also shows each account's
 Show the list to the user and activate the one they pick. Only active accounts return data.
 
 ```bash
-curl -X POST "https://qa.api.adlyfy.dev/api/v1/ads-accounts/activate" \
+curl -X POST "https://api.adlyfy.dev/api/v1/ads-accounts/activate" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   -H "Content-Type: application/json" \

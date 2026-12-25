@@ -3,7 +3,7 @@
 Read spend and results for an active Meta ad account, by campaign, per day.
 
 ```bash
-curl -G "https://qa.api.adlyfy.dev/api/v1/meta/insights" \
+curl -G "https://api.adlyfy.dev/api/v1/meta/insights" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   --data-urlencode "adAccountId=act_1234567890" \

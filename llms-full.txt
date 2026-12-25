@@ -6,14 +6,14 @@ Adlyfy is one API in front of Meta, Google Ads and TikTok. Your app sends every 
 Your app
   │  x-api-key + Authorization: Bearer <access token>
   ▼
-Adlyfy gateway  ·  https://qa.api.adlyfy.dev/api/v1
+Adlyfy gateway  ·  https://api.adlyfy.dev/api/v1
   │  auth and API keys · token storage and refresh · rate limiting · response normalization
   ├──▶ Meta
   ├──▶ Google Ads
   └──▶ TikTok
 ```
 
-Every endpoint path in this documentation is relative to `https://qa.api.adlyfy.dev/api/v1`.
+Every endpoint path in this documentation is relative to `https://api.adlyfy.dev/api/v1`.
 
 Start with the [Quick Start](/docs/quick-start) and [Concepts](/docs/concepts), then use the [API reference](/docs/api) to look up each endpoint.
 
@@ -26,9 +26,12 @@ There are two parts:
 1. **One-time setup in the Adlyfy portal.** Create an account, register your app, and get an API key.
 2. **Make API calls.** Mint an access token, then call any platform endpoint.
 
+
 <Callout type="info">
-All requests go to the production API at `https://qa.api.adlyfy.dev/api/v1`.
+All requests go to the production API at `https://api.adlyfy.dev/api/v1`.
 </Callout>
+
+
 
 ## Part 1: Set up in the Adlyfy portal [#part-1-set-up-in-the-adlyfy-portal]
 
@@ -48,9 +51,12 @@ Video: coming soon.
 
 Generate an API key for your tenant. It is sent as the `x-api-key` header and identifies your integration.
 
+
 <Callout type="warn">
 The key is shown only once. Store it securely.
 </Callout>
+
+
 
 Video: coming soon.
 
@@ -68,7 +74,7 @@ Every platform call sends both.
 `externalUserId` is any stable identifier your system uses for the end user, such as a plain string.
 
 ```bash
-curl -X POST "https://qa.api.adlyfy.dev/api/v1/auth/token" \
+curl -X POST "https://api.adlyfy.dev/api/v1/auth/token" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "externalUserId": "user-123" }'
@@ -93,7 +99,7 @@ Keep the `accessToken` for API calls. Use the `refreshToken` to get a new access
 Send both the API key and the access token. This lists Meta campaigns for one ad account:
 
 ```bash
-curl "https://qa.api.adlyfy.dev/api/v1/meta/campaigns?adAccountId=act_1234567890" \
+curl "https://api.adlyfy.dev/api/v1/meta/campaigns?adAccountId=act_1234567890" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
@@ -153,7 +159,7 @@ Check `success` first. `error.code` is stable for code to branch on. `error.mess
 
 ## Interactive reference [#interactive-reference]
 
-The [API reference](/docs/api) lists every endpoint with a playground. The gateway also serves its own Swagger UI at `https://qa.api.adlyfy.dev/api`, and the OpenAPI JSON at `https://qa.api.adlyfy.dev/api-json`.
+The [API reference](/docs/api) lists every endpoint with a playground. The gateway also serves its own Swagger UI at `https://api.adlyfy.dev/api`, and the OpenAPI JSON at `https://api.adlyfy.dev/api-json`.
 
 # Concepts (/docs/concepts)
 
@@ -196,9 +202,12 @@ The ad accounts a connection can reach are discovered after consent. An account 
 
 Before your users can connect an ad account, register your own developer app for each platform you use. Add each app in the Adlyfy portal under its platform.
 
+
 <Callout type="info">
 Your app works for accounts you and your testers manage as soon as it is created. Platform review is needed only before other businesses use it.
 </Callout>
+
+
 
 ## Redirect URIs [#redirect-uris]
 
@@ -206,9 +215,9 @@ Each platform sends the user back to Adlyfy after consent. Add the matching URI 
 
 | Platform | Redirect URI |
 | --- | --- |
-| Meta | `https://qa.api.adlyfy.dev/api/v1/meta/redirect/callback` |
-| Google Ads | `https://qa.api.adlyfy.dev/api/v1/google/redirect/callback` |
-| TikTok | `https://qa.api.adlyfy.dev/api/v1/tiktok/redirect/callback` |
+| Meta | `https://api.adlyfy.dev/api/v1/meta/redirect/callback` |
+| Google Ads | `https://api.adlyfy.dev/api/v1/google/redirect/callback` |
+| TikTok | `https://api.adlyfy.dev/api/v1/tiktok/redirect/callback` |
 
 The portal shows the same URI when you add an app.
 
@@ -270,7 +279,7 @@ Only `POST /auth/token` works with the API key alone.
 Call this from your server whenever you need to act for one of your users. The first call for a new `externalUserId` creates that external user.
 
 ```bash
-curl -X POST "https://qa.api.adlyfy.dev/api/v1/auth/token" \
+curl -X POST "https://api.adlyfy.dev/api/v1/auth/token" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "externalUserId": "user-123" }'
@@ -293,7 +302,7 @@ The access token is short-lived. The refresh token lasts longer and is used only
 When a call returns `401`, send the refresh token as the bearer token:
 
 ```bash
-curl "https://qa.api.adlyfy.dev/api/v1/auth/refresh-token" \
+curl "https://api.adlyfy.dev/api/v1/auth/refresh-token" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer YOUR_REFRESH_TOKEN"
 ```
@@ -328,7 +337,7 @@ Your app ──GET /connections──▶ ad accounts ──POST /ads-accounts/ac
 With the user's [access token](/docs/authentication), ask Adlyfy for the platform's consent URL. `redirect` is the page in your app the user lands on when the flow ends.
 
 ```bash
-curl -X POST "https://qa.api.adlyfy.dev/api/v1/connections" \
+curl -X POST "https://api.adlyfy.dev/api/v1/connections" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
@@ -358,7 +367,7 @@ Adlyfy finishes the token exchange and sends the browser to your `redirect` URL 
 ## 4. List the ad accounts [#4-list-the-ad-accounts]
 
 ```bash
-curl "https://qa.api.adlyfy.dev/api/v1/connections" \
+curl "https://api.adlyfy.dev/api/v1/connections" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN"
 ```
@@ -386,7 +395,7 @@ For Google Ads, `GET /google/list-accessible-accounts` also shows each account's
 Show the list to the user and activate the one they pick. Only active accounts return data.
 
 ```bash
-curl -X POST "https://qa.api.adlyfy.dev/api/v1/ads-accounts/activate" \
+curl -X POST "https://api.adlyfy.dev/api/v1/ads-accounts/activate" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
@@ -494,21 +503,20 @@ X-Adlyfy-Signature:  v1=<hex hmac>
 - `object_id` is an ad account id without `act_`, a Page id, a catalog id, your app id (application events) or the person's id for your app (permission events).
 - `connections` says which of your users the event is about. If several share an ad account, you get one event that lists them all.
 - `meta_time` is when Meta sent the event, in Unix seconds.
-- A lead event carries ids only (`leadgen_id`, `form_id`, `page_id`, `ad_id`, `adgroup_id`, `created_time`). Meta's message has no answers in it, and Adlyfy does not store them: [read them](#read-a-leads-answers) when you need them.
+- A lead event carries its ids (`leadgen_id`, `form_id`, `page_id`, `ad_id`, `adgroup_id`, `created_time`) and [the answers](#lead-answers).
 
-## Read a lead's answers [#read-a-leads-answers]
+## Lead answers [#lead-answers]
 
-For a lead that came from an ad, run the `listAdLeads` operation with the event's `ad_id`, with your API key and that user's access token. The person must have granted `leads_retrieval`.
+A `meta.page.leadgen` event also carries `data.field_data`, the person's answers as Meta gives them:
 
-```bash
-curl -X POST "https://qa.api.adlyfy.dev/api/v1/meta/operations/execute?adAccountId=act_1234567890" \
-  -H "x-api-key: YOUR_API_KEY" \
-  -H "Authorization: Bearer ACCESS_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{ "operationId": "listAdLeads", "args": { "adId": "120200000000000001" } }'
+```json
+"field_data": [
+  { "name": "full_name", "values": ["Jane Doe"] },
+  { "name": "email", "values": ["jane@example.com"] }
+]
 ```
 
-It lists the ad's leads; match `id` to the event's `leadgen_id`. A lead that did not come from an ad cannot be read through Adlyfy yet.
+Adlyfy reads them from Meta at the moment it sends the event, with that user's access, and does not store them: the portal's delivery log shows ids only. If Meta will not give them, for example because `leads_retrieval` was taken back, the event arrives without them and `data.field_data_error` says why. They are personal data: protect what you receive.
 
 ## Verify the signature [#verify-the-signature]
 
@@ -646,7 +654,7 @@ List endpoints take `limit` and `after`. The response carries cursors:
 Send the `after` cursor back to get the next page. Stop when no `after` cursor is returned.
 
 ```bash
-curl "https://qa.api.adlyfy.dev/api/v1/meta/campaigns?adAccountId=act_1234567890&limit=50&after=MjQZD" \
+curl "https://api.adlyfy.dev/api/v1/meta/campaigns?adAccountId=act_1234567890&limit=50&after=MjQZD" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN"
 ```
@@ -670,7 +678,7 @@ Insights and GAQL queries return every matching row in one response. Narrow the 
 Read spend and results for an active Meta ad account, by campaign, per day.
 
 ```bash
-curl -G "https://qa.api.adlyfy.dev/api/v1/meta/insights" \
+curl -G "https://api.adlyfy.dev/api/v1/meta/insights" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   --data-urlencode "adAccountId=act_1234567890" \
@@ -721,7 +729,7 @@ Read clicks, impressions and cost for an active Google Ads account.
 ## Structured query [#structured-query]
 
 ```bash
-curl -G "https://qa.api.adlyfy.dev/api/v1/google/insights" \
+curl -G "https://api.adlyfy.dev/api/v1/google/insights" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   --data-urlencode "adAccountId=1234567890" \
@@ -751,7 +759,7 @@ curl -G "https://qa.api.adlyfy.dev/api/v1/google/insights" \
 For anything the structured fields do not cover, send a Google Ads Query Language query in `raw_query`:
 
 ```bash
-curl -G "https://qa.api.adlyfy.dev/api/v1/google/insights" \
+curl -G "https://api.adlyfy.dev/api/v1/google/insights" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   --data-urlencode "adAccountId=1234567890" \
@@ -765,7 +773,7 @@ The account ID is the customer ID without dashes. Google reports money in micros
 Read daily spend and results for an active TikTok advertiser account.
 
 ```bash
-curl -G "https://qa.api.adlyfy.dev/api/v1/tiktok/insights" \
+curl -G "https://api.adlyfy.dev/api/v1/tiktok/insights" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer ACCESS_TOKEN" \
   --data-urlencode "adAccountId=7000000000000000001" \
@@ -809,7 +817,7 @@ Each endpoint has its own page, grouped in the sidebar by area: authorization, a
 
 Start with [Create New External User Token](/docs/api/authorization/AuthController_generateToken), the call that every other request depends on.
 
-All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a playground that sends the request from the browser.
+All paths are relative to `https://api.adlyfy.dev/api/v1`. Each page has a playground that sends the request from the browser.
 
 # Activate adAccount (/docs/api/ads-platform-connection/activateAdAccount)
 
@@ -909,7 +917,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -4100,7 +4108,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -13351,6 +13359,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -13499,6 +13513,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -18045,7 +18065,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -21236,7 +21256,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -30487,6 +30507,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -30635,6 +30661,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -35181,7 +35213,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -38372,7 +38404,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -47623,6 +47655,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -47771,6 +47809,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -52317,7 +52361,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -55508,7 +55552,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -64759,6 +64803,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -64907,6 +64957,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -69453,7 +69509,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -72644,7 +72700,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -81895,6 +81951,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -82043,6 +82105,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -86589,7 +86657,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -89780,7 +89848,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -99031,6 +99099,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -99179,6 +99253,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -103725,7 +103805,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -106916,7 +106996,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -116167,6 +116247,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -116315,6 +116401,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -120861,7 +120953,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -124052,7 +124144,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -133303,6 +133395,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -133451,6 +133549,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -137997,7 +138101,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -141188,7 +141292,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -150439,6 +150543,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -150587,6 +150697,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -155133,7 +155249,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -158324,7 +158440,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -167575,6 +167691,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -167723,6 +167845,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -172269,7 +172397,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -175460,7 +175588,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -184711,6 +184839,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -184859,6 +184993,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -189405,7 +189545,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -192596,7 +192736,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -201847,6 +201987,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -201995,6 +202141,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -206541,7 +206693,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -209732,7 +209884,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -218983,6 +219135,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -219131,6 +219289,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -223677,7 +223841,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -226868,7 +227032,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -236119,6 +236283,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -236267,6 +236437,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -240813,7 +240989,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -244004,7 +244180,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -253255,6 +253431,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -253403,6 +253585,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -257949,7 +258137,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -261140,7 +261328,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -270391,6 +270579,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -270539,6 +270733,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -275085,7 +275285,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -278276,7 +278476,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -287527,6 +287727,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -287675,6 +287881,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -292221,7 +292433,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -295412,7 +295624,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -304663,6 +304875,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -304811,6 +305029,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -309357,7 +309581,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -312548,7 +312772,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -321799,6 +322023,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -321947,6 +322177,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -326493,7 +326729,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -329684,7 +329920,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -338935,6 +339171,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -339083,6 +339325,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -343629,7 +343877,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -346820,7 +347068,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -356071,6 +356319,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -356219,6 +356473,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -360765,7 +361025,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -363956,7 +364216,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -373207,6 +373467,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -373355,6 +373621,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -377901,7 +378173,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -381092,7 +381364,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -390343,6 +390615,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -390491,6 +390769,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -395037,7 +395321,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -398228,7 +398512,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -407479,6 +407763,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -407627,6 +407917,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -412173,7 +412469,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -415364,7 +415660,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -424615,6 +424911,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -424763,6 +425065,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -429309,7 +429617,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -432500,7 +432808,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -441751,6 +442059,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -441899,6 +442213,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -446445,7 +446765,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -449636,7 +449956,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -458887,6 +459207,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -459035,6 +459361,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -463581,7 +463913,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -466772,7 +467104,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -476023,6 +476355,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -476171,6 +476509,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -480717,7 +481061,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -483908,7 +484252,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -493159,6 +493503,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -493307,6 +493657,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -497853,7 +498209,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -501044,7 +501400,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -510295,6 +510651,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -510443,6 +510805,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -514989,7 +515357,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -518180,7 +518548,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -527431,6 +527799,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -527579,6 +527953,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -532125,7 +532505,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -535316,7 +535696,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -544567,6 +544947,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -544715,6 +545101,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -549261,7 +549653,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -552452,7 +552844,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -561703,6 +562095,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -561851,6 +562249,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -566397,7 +566801,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -569588,7 +569992,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -578839,6 +579243,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -578987,6 +579397,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -583533,7 +583949,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -586724,7 +587140,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -595975,6 +596391,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -596123,6 +596545,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -600669,7 +601097,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -603860,7 +604288,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -613111,6 +613539,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -613259,6 +613693,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -617805,7 +618245,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -620996,7 +621436,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -630247,6 +630687,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -630395,6 +630841,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -634941,7 +635393,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -638132,7 +638584,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -647383,6 +647835,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -647531,6 +647989,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -652077,7 +652541,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -655268,7 +655732,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -664519,6 +664983,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -664667,6 +665137,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -669213,7 +669689,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -672404,7 +672880,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -681655,6 +682131,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -681803,6 +682285,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -686349,7 +686837,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -689540,7 +690028,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -698791,6 +699279,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -698939,6 +699433,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -703485,7 +703985,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -706676,7 +707176,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -715927,6 +716427,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -716075,6 +716581,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -720621,7 +721133,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -723812,7 +724324,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -733063,6 +733575,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -733211,6 +733729,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -737757,7 +738281,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -740948,7 +741472,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -750199,6 +750723,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -750347,6 +750877,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -754893,7 +755429,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -758084,7 +758620,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -767335,6 +767871,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -767483,6 +768025,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -772029,7 +772577,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -775220,7 +775768,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -784471,6 +785019,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -784619,6 +785173,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -789165,7 +789725,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -792356,7 +792916,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -801607,6 +802167,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -801755,6 +802321,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -806301,7 +806873,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -809492,7 +810064,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -818743,6 +819315,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -818891,6 +819469,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -823437,7 +824021,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -826628,7 +827212,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -835879,6 +836463,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -836027,6 +836617,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -840573,7 +841169,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -843764,7 +844360,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -853015,6 +853611,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -853163,6 +853765,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -857709,7 +858317,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -860900,7 +861508,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -870151,6 +870759,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -870299,6 +870913,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -874845,7 +875465,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -878036,7 +878656,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -887287,6 +887907,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -887435,6 +888061,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -891981,7 +892613,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -895172,7 +895804,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -904423,6 +905055,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -904571,6 +905209,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -909117,7 +909761,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -912308,7 +912952,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -921559,6 +922203,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -921707,6 +922357,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -926253,7 +926909,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -929444,7 +930100,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -938695,6 +939351,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -938843,6 +939505,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -943389,7 +944057,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -946580,7 +947248,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -955831,6 +956499,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -955979,6 +956653,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -960525,7 +961205,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -963716,7 +964396,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -972967,6 +973647,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -973115,6 +973801,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -977661,7 +978353,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -980852,7 +981544,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -990103,6 +990795,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -990251,6 +990949,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -994797,7 +995501,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -997988,7 +998692,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1007239,6 +1007943,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1007387,6 +1008097,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1011933,7 +1012649,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1015124,7 +1015840,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1024375,6 +1025091,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1024523,6 +1025245,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1029069,7 +1029797,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1032260,7 +1032988,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1041511,6 +1042239,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1041659,6 +1042393,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1046205,7 +1046945,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1049396,7 +1050136,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1058647,6 +1059387,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1058795,6 +1059541,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1063341,7 +1064093,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1066532,7 +1067284,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1075783,6 +1076535,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1075931,6 +1076689,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1080477,7 +1081241,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1083668,7 +1084432,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1092919,6 +1093683,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1093067,6 +1093837,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1097613,7 +1098389,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1100804,7 +1101580,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1110055,6 +1110831,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1110203,6 +1110985,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1114749,7 +1115537,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1117940,7 +1118728,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1127191,6 +1127979,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1127339,6 +1128133,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1131885,7 +1132685,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1135076,7 +1135876,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1144327,6 +1145127,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1144475,6 +1145281,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1149021,7 +1149833,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1152212,7 +1153024,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1161463,6 +1162275,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1161611,6 +1162429,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1166157,7 +1166981,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1169348,7 +1170172,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1178599,6 +1179423,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1178747,6 +1179577,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1183293,7 +1184129,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1186484,7 +1187320,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1195735,6 +1196571,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1195883,6 +1196725,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1200429,7 +1201277,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1203620,7 +1204468,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1212871,6 +1213719,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1213019,6 +1213873,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1217565,7 +1218425,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1220756,7 +1221616,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1230007,6 +1230867,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1230155,6 +1231021,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1234701,7 +1235573,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1237892,7 +1238764,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1247143,6 +1248015,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1247291,6 +1248169,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1251837,7 +1252721,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1255028,7 +1255912,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1264279,6 +1265163,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1264427,6 +1265317,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1268973,7 +1269869,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1272164,7 +1273060,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1281415,6 +1282311,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1281563,6 +1282465,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1286109,7 +1287017,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1289300,7 +1290208,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1298551,6 +1299459,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1298699,6 +1299613,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1303245,7 +1304165,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1306436,7 +1307356,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1315687,6 +1316607,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1315835,6 +1316761,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1320381,7 +1321313,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1323572,7 +1324504,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1332823,6 +1333755,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1332971,6 +1333909,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1337517,7 +1338461,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1340708,7 +1341652,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1349959,6 +1350903,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1350107,6 +1351057,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1354653,7 +1355609,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1357844,7 +1358800,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1367095,6 +1368051,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1367243,6 +1368205,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1371789,7 +1372757,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1374980,7 +1375948,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1384231,6 +1385199,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1384379,6 +1385353,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1388925,7 +1389905,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1392116,7 +1393096,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1401367,6 +1402347,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1401515,6 +1402501,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1406061,7 +1407053,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1409252,7 +1410244,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1418503,6 +1419495,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1418651,6 +1419649,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,
@@ -1423197,7 +1424201,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
   },
   "servers": [
     {
-      "url": "https://qa.api.adlyfy.dev",
+      "url": "https://api.adlyfy.dev",
       "description": "PROD"
     }
   ],
@@ -1426388,7 +1427392,7 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
                   ],
                   "examples": [
                     {
-                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fqa.api.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
+                      "authUrl": "https://www.facebook.com/v19.0/dialog/oauth?client_id=1234567890&redirect_uri=https%3A%2F%2Fapi.adlyfy.dev%2Fapi%2Fv1%2Fmeta%2Fredirect%2Fcallback&state=eyJ0ZW5hbnRJZCI6Ii4uLiJ9"
                     }
                   ]
                 }
@@ -1435639,6 +1436643,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "get": {
         "summary": "List what gets webhook events",
         "deprecated": false,
@@ -1435787,6 +1436797,12 @@ All paths are relative to `https://qa.api.adlyfy.dev/api/v1`. Each page has a pl
       }
     },
     "/api/v1/meta/webhooks/objects/{object}/{objectId}": {
+      "servers": [
+        {
+          "url": "https://qa.api.adlyfy.dev",
+          "description": "QA"
+        }
+      ],
       "delete": {
         "summary": "Stop events about a Page or catalog",
         "deprecated": false,

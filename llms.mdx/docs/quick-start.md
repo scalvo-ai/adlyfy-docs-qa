@@ -7,9 +7,12 @@ There are two parts:
 1. **One-time setup in the Adlyfy portal.** Create an account, register your app, and get an API key.
 2. **Make API calls.** Mint an access token, then call any platform endpoint.
 
+
 <Callout type="info">
-All requests go to the production API at `https://qa.api.adlyfy.dev/api/v1`.
+All requests go to the production API at `https://api.adlyfy.dev/api/v1`.
 </Callout>
+
+
 
 ## Part 1: Set up in the Adlyfy portal [#part-1-set-up-in-the-adlyfy-portal]
 
@@ -29,9 +32,12 @@ Video: coming soon.
 
 Generate an API key for your tenant. It is sent as the `x-api-key` header and identifies your integration.
 
+
 <Callout type="warn">
 The key is shown only once. Store it securely.
 </Callout>
+
+
 
 Video: coming soon.
 
@@ -49,7 +55,7 @@ Every platform call sends both.
 `externalUserId` is any stable identifier your system uses for the end user, such as a plain string.
 
 ```bash
-curl -X POST "https://qa.api.adlyfy.dev/api/v1/auth/token" \
+curl -X POST "https://api.adlyfy.dev/api/v1/auth/token" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "externalUserId": "user-123" }'
@@ -74,7 +80,7 @@ Keep the `accessToken` for API calls. Use the `refreshToken` to get a new access
 Send both the API key and the access token. This lists Meta campaigns for one ad account:
 
 ```bash
-curl "https://qa.api.adlyfy.dev/api/v1/meta/campaigns?adAccountId=act_1234567890" \
+curl "https://api.adlyfy.dev/api/v1/meta/campaigns?adAccountId=act_1234567890" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
@@ -134,4 +140,4 @@ Check `success` first. `error.code` is stable for code to branch on. `error.mess
 
 ## Interactive reference [#interactive-reference]
 
-The [API reference](/docs/api) lists every endpoint with a playground. The gateway also serves its own Swagger UI at `https://qa.api.adlyfy.dev/api`, and the OpenAPI JSON at `https://qa.api.adlyfy.dev/api-json`.
+The [API reference](/docs/api) lists every endpoint with a playground. The gateway also serves its own Swagger UI at `https://api.adlyfy.dev/api`, and the OpenAPI JSON at `https://api.adlyfy.dev/api-json`.
