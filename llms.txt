@@ -8,6 +8,7 @@
 - [Developer apps](/llms.mdx/docs/developer-apps.md)
 - [Authentication](/llms.mdx/docs/authentication.md)
 - [Connect an ad account](/llms.mdx/docs/connect-ad-accounts.md)
+- [Shopify](/llms.mdx/docs/shopify.md)
 - [Webhooks](/llms.mdx/docs/webhooks.md)
 - [Errors and limits](/llms.mdx/docs/errors.md)
 - [Pagination](/llms.mdx/docs/pagination.md)
@@ -16,6 +17,9 @@
 - [Meta insights](/llms.mdx/docs/recipes/meta-insights.md)
 - [Google Ads insights](/llms.mdx/docs/recipes/google-ads-insights.md)
 - [TikTok insights](/llms.mdx/docs/recipes/tiktok-insights.md)
+- [Shopify orders and customers](/llms.mdx/docs/recipes/shopify-orders.md)
+- [Shopify products and stock](/llms.mdx/docs/recipes/shopify-products.md)
+- [Change a Shopify store](/llms.mdx/docs/recipes/shopify-changes.md)
 
 - **Reference**
 - API reference
@@ -24,13 +28,13 @@
   - **Ads Platform Connection**
   - [Activate adAccount](/llms.mdx/docs/api/ads-platform-connection/activateAdAccount.md): Makes a discovered ad account usable for the authenticated external user. Only active accounts can broker tokens or return insights. Idempotent — re-activating an already-active account returns 200 with alreadyActive: true.
 
-Plan limits are enforced here. On the Free plan, only 1 ad account may be active per platform (Meta, Google and TikTok each get an independent slot). Activating a second account on a platform that already has an active one returns 402 with error.code = "PLAN_LIMIT", carrying an upgrade / contact-us link in error.upgrade.url and error.contactUrl. Deactivating an account frees its platform slot.
+Plan limits are enforced here. On the Free plan, only 1 ad account may be active per platform (Meta, Google, TikTok and Shopify each get an independent slot). For Shopify, accountId is the store, such as your-store.myshopify.com. Activating a second account on a platform that already has an active one returns 402 with error.code = "PLAN_LIMIT", carrying an upgrade / contact-us link in error.upgrade.url and error.contactUrl. Deactivating an account frees its platform slot.
   - [Check connection status](/llms.mdx/docs/api/ads-platform-connection/ConnectionsController_isConnected.md): Returns whether the authenticated external user currently has a usable provider connection for each linked ad account.
   - [Deactivate adAccount](/llms.mdx/docs/api/ads-platform-connection/deactivateAdAccount.md): Stops an ad account from being usable. The link and the account record are preserved — re-activation restores them. Idempotent — deactivating an already-inactive account returns 200 with alreadyInactive: true.
 
 On the Free plan, deactivating an account frees that platform's active-account slot (so you can activate a different account on the same platform).
   - [Get all external-user connections](/llms.mdx/docs/api/ads-platform-connection/ConnectionsController_getAllConnections.md)
-  - [Generate OAuth authorization URL](/llms.mdx/docs/api/ads-platform-connection/ConnectionsController_create.md): Creates the provider-specific authorization URL for a new connection owned by the authenticated external user.
+  - [Generate OAuth authorization URL](/llms.mdx/docs/api/ads-platform-connection/ConnectionsController_create.md): Creates the provider-specific authorization URL for a new connection owned by the authenticated external user. For Shopify, also send the store as shop (on the QA API for now).
   - [Read Meta ad account insights through the connection surface](/llms.mdx/docs/api/ads-platform-connection/ConnectionsController_getInsights.md): Fetches Meta insights for a linked ad account by using the connection resolved for the authenticated external user.
   - [Remove a connection by ads account ID](/llms.mdx/docs/api/ads-platform-connection/ConnectionsController_removeConnection.md): Disconnects the provider connection associated with the specified ad account for the authenticated external user.
   - [Revoke a connection by connection ID](/llms.mdx/docs/api/ads-platform-connection/ConnectionsController_cascadeDelete.md): Revokes the specified connection record directly by its connection identifier.
@@ -150,3 +154,14 @@ On the Free plan, deactivating an account frees that platform's active-account s
   - [List what gets webhook events](/llms.mdx/docs/api/meta-webhooks/api/v1/meta/webhooks/objects/get.md): The ad accounts, Pages and catalogs this user's Meta connection gets webhook events about. See the Webhooks guide.
   - [Get events about a Page or catalog](/llms.mdx/docs/api/meta-webhooks/api/v1/meta/webhooks/objects/post.md): Subscribes the Meta app to a Page (lead forms) or a product catalog with the connected person's own access. Safe to call again. A catalog needs a business login.
   - [Stop events about a Page or catalog](/llms.mdx/docs/api/meta-webhooks/api/v1/meta/webhooks/objects/object/objectid/delete.md): An ad account stops when you deactivate it.
+
+  - **Shopify**
+  - [Read or change a store](/llms.mdx/docs/api/shopify/ShopifyController_graphql.md): Sends one Admin GraphQL request to the connected, active store. It reaches everything your Shopify app has permission for: orders, customers, products, stock, discounts, reports. Pick an example for the common requests; the Shopify guide lists the scopes.
+
+data is Shopify's own answer: its status, a few headers and its JSON as body. A request Shopify refuses therefore comes back as success with body.errors, and a refused change with userErrors.
+  - [Get the connected store](/llms.mdx/docs/api/shopify/ShopifyController_status.md): The store of this external user, its scopes, and whether the merchant must sign in again (needsReconnect). Without a store it returns connected: false. The tokens are never returned.
+  - [Connect a store you signed in yourself](/llms.mdx/docs/api/shopify/ShopifyController_connect.md): For a service that runs Shopify's sign-in itself. Send either Shopify's one-time code, or the expiring token pair you hold; both must come from the Shopify app you registered in Adlyfy. The store is active at once. From then on only Adlyfy renews the pair.
+
+For the usual sign-in, use POST /api/v1/connections with platform shopify.
+  - [Disconnect the store](/llms.mdx/docs/api/shopify/ShopifyController_disconnect.md): Deletes the tokens and everything else Adlyfy holds for the store. The app stays installed in the store. Safe to call again.
+  - [Take a store back](/llms.mdx/docs/api/shopify/ShopifyController_release.md): Adlyfy stops using and renewing the token pair and returns it, so your own service goes on with it and the merchant does not sign in again. Can be repeated until the store is disconnected. Treat the answer as a secret.
