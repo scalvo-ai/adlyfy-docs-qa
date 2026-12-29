@@ -78,7 +78,12 @@ An active store counts in your plan like any other active account. One external 
 
 ## 5. Call Shopify [#5-call-shopify]
 
-`POST /shopify/graphql` sends one request to Shopify's [Admin GraphQL API](https://shopify.dev/docs/api/admin-graphql). It reaches everything your app has permission for.
+Two ways, on the same connection:
+
+- **[Ready-made routes](#ready-made-routes)** for the everyday work: orders, customers, products, stock, discounts and more. No GraphQL to write.
+- **`POST /shopify/graphql`** for anything else: one request to Shopify's [Admin GraphQL API](https://shopify.dev/docs/api/admin-graphql), which reaches everything your app has permission for.
+
+### One GraphQL request [#one-graphql-request]
 
 ```bash
 curl -X POST "https://qa.api.adlyfy.dev/api/v1/shopify/graphql" \
@@ -122,6 +127,157 @@ curl -X POST "https://qa.api.adlyfy.dev/api/v1/shopify/graphql" \
 `data` is Shopify's own answer: its `status`, a few `headers` and its JSON as `body`. Numbers above 9,007,199,254,740,991 lose digits on the way: for a metafield that holds one, read `value` (text) instead of `jsonValue`.
 
 Ready-made requests: [orders and customers](/docs/recipes/shopify-orders), [products and stock](/docs/recipes/shopify-products), [change a store](/docs/recipes/shopify-changes).
+
+## Ready-made routes [#ready-made-routes]
+
+Each route runs one fixed GraphQL request on the connected, active store (API version 2026-10) and answers like the GraphQL route: Shopify's `status`, `headers` and `body` in `data`. The [API reference](/docs/api) has every route's fields and an example body.
+
+```bash
+curl "https://qa.api.adlyfy.dev/api/v1/shopify/orders?adAccountId=your-store.myshopify.com&first=50&query=financial_status:paid" \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Authorization: Bearer ACCESS_TOKEN"
+```
+
+- `GET` and `DELETE` name the store in the query string, `POST` and `PATCH` in the body.
+- A list takes `first` (1 to 100, default 25), `after` (the `pageInfo.endCursor` of the page before) and `query` (Shopify's [search syntax](https://shopify.dev/docs/api/usage/search-syntax)).
+- A stock change takes the `locationId` that holds the item: `GET /shopify/inventory-items/{id}` lists it.
+- `{id}` is the number at the end of Shopify's id: `123` for `gid://shopify/Product/123`. Ids inside a body are the whole `gid://` text.
+- A body carries the values of Shopify's own input types, so Shopify's reference applies to them. A field the route does not take is refused with `400`, never dropped.
+- A change Shopify refuses comes back as success with `userErrors`; a missing permission as `body.errors` with `ACCESS_DENIED`. See [Errors](#errors).
+- No route refunds or captures money. Cancelling an order voids a payment that was authorised and not yet captured, and completing a draft order marks the order as paid unless the draft has payment terms.
+
+### Shop [#shop]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/shop` | The store |
+
+### Orders [#orders]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/orders` | List orders |
+| `GET /shopify/orders/count` | Count orders |
+| `GET /shopify/orders/{id}` | One order with its lines, fulfillments and refunds |
+| `PATCH /shopify/orders/{id}` | Change an order |
+| `POST /shopify/orders/{id}/cancel` | Cancel an order |
+| `POST /shopify/orders/{id}/close` | Archive an order |
+| `POST /shopify/orders/{id}/open` | Take an order out of the archive |
+| `GET /shopify/orders/{id}/fulfillment-orders` | What of an order is still to be sent, and from where |
+| `POST /shopify/fulfillments` | Mark items as sent |
+
+### Draft orders [#draft-orders]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/draft-orders` | List draft orders |
+| `GET /shopify/draft-orders/{id}` | One draft order |
+| `POST /shopify/draft-orders` | Create a draft order |
+| `POST /shopify/draft-orders/{id}/complete` | Turn a draft order into an order |
+| `DELETE /shopify/draft-orders/{id}` | Delete a draft order |
+
+### Customers [#customers]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/customers` | List customers |
+| `GET /shopify/customers/count` | Count customers |
+| `GET /shopify/customers/{id}` | One customer |
+| `POST /shopify/customers` | Create a customer |
+| `PATCH /shopify/customers/{id}` | Change a customer |
+
+### Products [#products]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/products` | List products |
+| `GET /shopify/products/count` | Count products |
+| `GET /shopify/products/{id}` | One product with its variants |
+| `POST /shopify/products` | Create a product |
+| `PATCH /shopify/products/{id}` | Change a product |
+| `DELETE /shopify/products/{id}` | Delete a product |
+| `POST /shopify/products/{id}/variants` | Add variants |
+| `PATCH /shopify/products/{id}/variants` | Change variants: prices and stock settings |
+| `POST /shopify/products/{id}/variants/delete` | Delete variants |
+
+### Collections [#collections]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/collections` | List collections |
+| `GET /shopify/collections/{id}` | One collection with its products |
+| `POST /shopify/collections` | Create a collection |
+| `PATCH /shopify/collections/{id}` | Change a collection |
+| `DELETE /shopify/collections/{id}` | Delete a collection |
+
+### Inventory [#inventory]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/locations` | List locations |
+| `GET /shopify/inventory-items` | List inventory items |
+| `GET /shopify/inventory-items/{id}` | Stock of one item per location |
+| `POST /shopify/inventory/set` | Set stock to a number |
+| `POST /shopify/inventory/adjust` | Add to or take from stock |
+
+### Discounts [#discounts]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/discounts` | List code and automatic discounts |
+| `POST /shopify/discounts/codes` | Create a discount code |
+| `PATCH /shopify/discounts/codes/{id}` | Change a discount code |
+| `POST /shopify/discounts/codes/{id}/activate` | Turn a discount code on |
+| `POST /shopify/discounts/codes/{id}/deactivate` | Turn a discount code off |
+| `DELETE /shopify/discounts/codes/{id}` | Delete a discount code |
+| `POST /shopify/discounts/automatic` | Create an automatic discount |
+| `DELETE /shopify/discounts/automatic/{id}` | Delete an automatic discount |
+
+### Sales channels [#sales-channels]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/publications` | List sales channels |
+| `POST /shopify/products/{id}/publish` | Put a product on sales channels |
+| `POST /shopify/products/{id}/unpublish` | Take a product off sales channels |
+
+### Metafields and tags [#metafields-and-tags]
+
+| Request | What it does |
+|---|---|
+| `POST /shopify/metafields` | Write custom fields |
+| `POST /shopify/metafields/delete` | Delete custom fields |
+| `POST /shopify/tags/add` | Add tags to a product, order, customer or draft order |
+| `POST /shopify/tags/remove` | Remove tags |
+
+### Files [#files]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/files` | List files |
+| `POST /shopify/files` | Add files by URL |
+| `POST /shopify/files/delete` | Delete files |
+
+### Reports [#reports]
+
+| Request | What it does |
+|---|---|
+| `POST /shopify/reports` | Run a ShopifyQL report |
+
+### Webhooks [#webhooks]
+
+| Request | What it does |
+|---|---|
+| `GET /shopify/webhooks` | List the app's webhook subscriptions in the store |
+| `POST /shopify/webhooks` | Subscribe to a store event |
+| `DELETE /shopify/webhooks/{id}` | Remove a webhook subscription |
+
+### Bulk export [#bulk-export]
+
+| Request | What it does |
+|---|---|
+| `POST /shopify/bulk-operations` | Export a large amount of data |
+| `GET /shopify/bulk-operations/{id}` | State and result of an export |
 
 ## What you can read and change [#what-you-can-read-and-change]
 
@@ -285,7 +441,7 @@ From then on only Adlyfy renews the pair. Shopify keeps one live pair per store 
 
 When `needsReconnect` is `true`, the merchant removed your app or its access ended: run the flow again from step 2.
 
-## Webhooks [#webhooks]
+## Webhooks [#webhooks-1]
 
 Adlyfy does not receive Shopify's webhooks. Subscribe your own address, in the Dev Dashboard or for one store with `webhookSubscriptionCreate`:
 
