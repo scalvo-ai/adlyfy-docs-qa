@@ -6,7 +6,7 @@
     "/api/v1/shopify/orders/{id}/refunds": {
       "post": {
         "summary": "Refund an order",
-        "description": "Cannot be undone. `input` is Shopify's RefundInput: money goes back only for the payments that `transactions` or `refundMethods` name. Send your own `idempotencyKey` to make a repeat safe; without one, every call is a new refund. Needs `write_orders`.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.refundCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.",
+        "description": "Cannot be undone. `input` is Shopify's RefundInput: money goes back only for the payments that `transactions` or `refundMethods` name, each with the order's id filled in. Amounts and `currency` are the buyer's: take them from `presentmentMoney` in the order's transactions. Send your own `idempotencyKey` to make a repeat safe; without one, every call is a new refund. Needs `write_orders`.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.refundCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.",
         "operationId": "shopify_refundOrder",
         "tags": [
           "Shopify - Orders"
@@ -88,7 +88,6 @@
                       ],
                       "transactions": [
                         {
-                          "orderId": "gid://shopify/Order/1234567890",
                           "parentId": "gid://shopify/OrderTransaction/1234567890",
                           "gateway": "shopify_payments",
                           "kind": "REFUND",

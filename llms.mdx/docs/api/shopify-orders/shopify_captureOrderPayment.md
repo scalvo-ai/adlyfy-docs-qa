@@ -6,7 +6,7 @@
     "/api/v1/shopify/orders/{id}/capture": {
       "post": {
         "summary": "Capture an authorised payment",
-        "description": "Takes money from the buyer; a refund is the only way back. `parentTransactionId` is the authorisation, from the order's transactions. Needs `write_orders`.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.orderCapture`. See the [Shopify guide](/docs/shopify#errors) for errors.",
+        "description": "Takes money from the buyer; a refund is the only way back. `parentTransactionId` is the authorisation, from the order's transactions; `amount` and `currency` are the buyer's. A repeat can capture again, so read the transactions before repeating a call that did not answer. Needs `write_orders`.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.orderCapture`. See the [Shopify guide](/docs/shopify#errors) for errors.",
         "operationId": "shopify_captureOrderPayment",
         "tags": [
           "Shopify - Orders"

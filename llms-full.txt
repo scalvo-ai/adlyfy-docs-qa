@@ -27460,7 +27460,7 @@ All paths are relative to `https://api.adlyfy.dev/api/v1`. Each page has a playg
     "/api/v1/shopify/orders/{id}/transactions": {
       "get": {
         "summary": "The payments of an order",
-        "description": "Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.order`. See the [Shopify guide](/docs/shopify#errors) for errors.",
+        "description": "`presentmentMoney` is in the buyer's currency, the one a refund or a capture takes.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.order`. See the [Shopify guide](/docs/shopify#errors) for errors.",
         "operationId": "shopify_listOrderTransactions",
         "tags": [
           "Shopify - Orders"
@@ -27554,7 +27554,7 @@ All paths are relative to `https://api.adlyfy.dev/api/v1`. Each page has a playg
     "/api/v1/shopify/orders/{id}/refunds": {
       "post": {
         "summary": "Refund an order",
-        "description": "Cannot be undone. `input` is Shopify's RefundInput: money goes back only for the payments that `transactions` or `refundMethods` name. Send your own `idempotencyKey` to make a repeat safe; without one, every call is a new refund. Needs `write_orders`.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.refundCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.",
+        "description": "Cannot be undone. `input` is Shopify's RefundInput: money goes back only for the payments that `transactions` or `refundMethods` name, each with the order's id filled in. Amounts and `currency` are the buyer's: take them from `presentmentMoney` in the order's transactions. Send your own `idempotencyKey` to make a repeat safe; without one, every call is a new refund. Needs `write_orders`.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.refundCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.",
         "operationId": "shopify_refundOrder",
         "tags": [
           "Shopify - Orders"
@@ -27636,7 +27636,6 @@ All paths are relative to `https://api.adlyfy.dev/api/v1`. Each page has a playg
                       ],
                       "transactions": [
                         {
-                          "orderId": "gid://shopify/Order/1234567890",
                           "parentId": "gid://shopify/OrderTransaction/1234567890",
                           "gateway": "shopify_payments",
                           "kind": "REFUND",
@@ -27691,7 +27690,7 @@ All paths are relative to `https://api.adlyfy.dev/api/v1`. Each page has a playg
     "/api/v1/shopify/orders/{id}/capture": {
       "post": {
         "summary": "Capture an authorised payment",
-        "description": "Takes money from the buyer; a refund is the only way back. `parentTransactionId` is the authorisation, from the order's transactions. Needs `write_orders`.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.orderCapture`. See the [Shopify guide](/docs/shopify#errors) for errors.",
+        "description": "Takes money from the buyer; a refund is the only way back. `parentTransactionId` is the authorisation, from the order's transactions; `amount` and `currency` are the buyer's. A repeat can capture again, so read the transactions before repeating a call that did not answer. Needs `write_orders`.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.orderCapture`. See the [Shopify guide](/docs/shopify#errors) for errors.",
         "operationId": "shopify_captureOrderPayment",
         "tags": [
           "Shopify - Orders"

@@ -189,11 +189,13 @@ Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under
   - [Mark items as sent](/llms.mdx/docs/api/shopify-orders/shopify_createFulfillment.md): `fulfillment` names the fulfillment orders and, if you want, the tracking.
 
 Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.fulfillmentCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.
-  - [The payments of an order](/llms.mdx/docs/api/shopify-orders/shopify_listOrderTransactions.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.order`. See the [Shopify guide](/docs/shopify#errors) for errors.
-  - [Refund an order](/llms.mdx/docs/api/shopify-orders/shopify_refundOrder.md): Cannot be undone. `input` is Shopify's RefundInput: money goes back only for the payments that `transactions` or `refundMethods` name. Send your own `idempotencyKey` to make a repeat safe; without one, every call is a new refund. Needs `write_orders`.
+  - [The payments of an order](/llms.mdx/docs/api/shopify-orders/shopify_listOrderTransactions.md): `presentmentMoney` is in the buyer's currency, the one a refund or a capture takes.
+
+Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.order`. See the [Shopify guide](/docs/shopify#errors) for errors.
+  - [Refund an order](/llms.mdx/docs/api/shopify-orders/shopify_refundOrder.md): Cannot be undone. `input` is Shopify's RefundInput: money goes back only for the payments that `transactions` or `refundMethods` name, each with the order's id filled in. Amounts and `currency` are the buyer's: take them from `presentmentMoney` in the order's transactions. Send your own `idempotencyKey` to make a repeat safe; without one, every call is a new refund. Needs `write_orders`.
 
 Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.refundCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.
-  - [Capture an authorised payment](/llms.mdx/docs/api/shopify-orders/shopify_captureOrderPayment.md): Takes money from the buyer; a refund is the only way back. `parentTransactionId` is the authorisation, from the order's transactions. Needs `write_orders`.
+  - [Capture an authorised payment](/llms.mdx/docs/api/shopify-orders/shopify_captureOrderPayment.md): Takes money from the buyer; a refund is the only way back. `parentTransactionId` is the authorisation, from the order's transactions; `amount` and `currency` are the buyer's. A repeat can capture again, so read the transactions before repeating a call that did not answer. Needs `write_orders`.
 
 Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.orderCapture`. See the [Shopify guide](/docs/shopify#errors) for errors.
 

@@ -6,7 +6,7 @@
     "/api/v1/shopify/orders/{id}/transactions": {
       "get": {
         "summary": "The payments of an order",
-        "description": "Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.order`. See the [Shopify guide](/docs/shopify#errors) for errors.",
+        "description": "`presentmentMoney` is in the buyer's currency, the one a refund or a capture takes.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.order`. See the [Shopify guide](/docs/shopify#errors) for errors.",
         "operationId": "shopify_listOrderTransactions",
         "tags": [
           "Shopify - Orders"
