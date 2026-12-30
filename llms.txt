@@ -189,6 +189,13 @@ Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under
   - [Mark items as sent](/llms.mdx/docs/api/shopify-orders/shopify_createFulfillment.md): `fulfillment` names the fulfillment orders and, if you want, the tracking.
 
 Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.fulfillmentCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.
+  - [The payments of an order](/llms.mdx/docs/api/shopify-orders/shopify_listOrderTransactions.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.order`. See the [Shopify guide](/docs/shopify#errors) for errors.
+  - [Refund an order](/llms.mdx/docs/api/shopify-orders/shopify_refundOrder.md): Cannot be undone. `input` is Shopify's RefundInput: money goes back only for the payments that `transactions` or `refundMethods` name. Send your own `idempotencyKey` to make a repeat safe; without one, every call is a new refund. Needs `write_orders`.
+
+Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.refundCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.
+  - [Capture an authorised payment](/llms.mdx/docs/api/shopify-orders/shopify_captureOrderPayment.md): Takes money from the buyer; a refund is the only way back. `parentTransactionId` is the authorisation, from the order's transactions. Needs `write_orders`.
+
+Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.orderCapture`. See the [Shopify guide](/docs/shopify#errors) for errors.
 
   - **Shopify - Draft orders**
   - [List draft orders](/llms.mdx/docs/api/shopify-draft-orders/shopify_listDraftOrders.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.draftOrders`. See the [Shopify guide](/docs/shopify#errors) for errors.
@@ -221,7 +228,9 @@ Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under
 Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.productCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.
   - [Count products](/llms.mdx/docs/api/shopify-products/shopify_countProducts.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.productsCount`. See the [Shopify guide](/docs/shopify#errors) for errors.
   - [One product with its variants](/llms.mdx/docs/api/shopify-products/shopify_getProduct.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.product`. See the [Shopify guide](/docs/shopify#errors) for errors.
-  - [Change a product](/llms.mdx/docs/api/shopify-products/shopify_updateProduct.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.productUpdate`. See the [Shopify guide](/docs/shopify#errors) for errors.
+  - [Change a product](/llms.mdx/docs/api/shopify-products/shopify_updateProduct.md): `collectionsToJoin` and `collectionsToLeave`, lists of collection gids, put it into collections or take it out.
+
+Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.productUpdate`. See the [Shopify guide](/docs/shopify#errors) for errors.
   - [Delete a product](/llms.mdx/docs/api/shopify-products/shopify_deleteProduct.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.productDelete`. See the [Shopify guide](/docs/shopify#errors) for errors.
   - [Add variants](/llms.mdx/docs/api/shopify-products/shopify_createVariants.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.productVariantsBulkCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.
   - [Change variants: prices and stock settings](/llms.mdx/docs/api/shopify-products/shopify_updateVariants.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.productVariantsBulkUpdate`. See the [Shopify guide](/docs/shopify#errors) for errors.
@@ -274,6 +283,29 @@ Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under
 
 Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.fileCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.
   - [Delete files](/llms.mdx/docs/api/shopify-files/shopify_deleteFiles.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.fileDelete`. See the [Shopify guide](/docs/shopify#errors) for errors.
+
+  - **Shopify - Themes**
+  - [List themes](/llms.mdx/docs/api/shopify-themes/shopify_listThemes.md): Needs `read_themes`. Changing a theme needs an exemption from Shopify, so there is no route for it.
+
+Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.themes`. See the [Shopify guide](/docs/shopify#errors) for errors.
+  - [The files of a theme](/llms.mdx/docs/api/shopify-themes/shopify_listThemeFiles.md): `filenames`, such as `layout/theme.liquid`, narrows the list. Text files come with their content. Needs `read_themes`.
+
+Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.theme`. See the [Shopify guide](/docs/shopify#errors) for errors.
+
+  - **Shopify - App billing**
+  - [The app's charges to this store](/llms.mdx/docs/api/shopify-app-billing/shopify_getAppBilling.md): Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.currentAppInstallation`. See the [Shopify guide](/docs/shopify#errors) for errors.
+  - [Ask the merchant to subscribe](/llms.mdx/docs/api/shopify-app-billing/shopify_createAppSubscription.md): Nothing is charged until the merchant approves at `confirmationUrl`. `test: true` makes a test charge.
+
+Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.appSubscriptionCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.
+  - [Cancel the app's subscription](/llms.mdx/docs/api/shopify-app-billing/shopify_cancelAppSubscription.md): Ends at once. With `prorate: true` the unused days are credited.
+
+Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.appSubscriptionCancel`. See the [Shopify guide](/docs/shopify#errors) for errors.
+  - [Ask the merchant to pay once](/llms.mdx/docs/api/shopify-app-billing/shopify_createOneTimeCharge.md): Nothing is charged until the merchant approves at `confirmationUrl`. `test: true` makes a test charge.
+
+Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.appPurchaseOneTimeCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.
+  - [Charge for usage](/llms.mdx/docs/api/shopify-app-billing/shopify_createUsageCharge.md): Charges the merchant with no further approval, up to the plan's capped amount. Send your own `idempotencyKey` to make a repeat safe.
+
+Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.appUsageRecordCreate`. See the [Shopify guide](/docs/shopify#errors) for errors.
 
   - **Shopify - Reports**
   - [Run a ShopifyQL report](/llms.mdx/docs/api/shopify-reports/shopify_runReport.md): Sales, orders, sessions and more, as in the store analytics. Needs `read_reports`.

@@ -6,7 +6,7 @@
     "/api/v1/shopify/products/{id}": {
       "patch": {
         "summary": "Change a product",
-        "description": "Shopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.productUpdate`. See the [Shopify guide](/docs/shopify#errors) for errors.",
+        "description": "`collectionsToJoin` and `collectionsToLeave`, lists of collection gids, put it into collections or take it out.\n\nShopify's answer is in `data` (`status`, `headers`, `body`); the result is under `data.body.data.productUpdate`. See the [Shopify guide](/docs/shopify#errors) for errors.",
         "operationId": "shopify_updateProduct",
         "tags": [
           "Shopify - Products"
