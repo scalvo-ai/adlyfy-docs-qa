@@ -270,7 +270,7 @@ Adlyfy asks for the `adwords` scope plus the user's basic profile and email.
 1. In Shopify's [Dev Dashboard](https://dev.shopify.com/dashboard), create an app, or open the one you have.
 2. Create a version of the app and set:
    - **Scopes**: what your product reads and changes, such as `read_products,read_orders`. See [what each scope opens](/docs/shopify#what-you-can-read-and-change).
-   - **App URL**: the page of your product that opens when a merchant clicks your app in Shopify.
+   - **App URL**: the page of your product that opens when a merchant installs your app or clicks it in Shopify. With more than one environment, let [Adlyfy take it](/docs/shopify#installs-that-start-at-shopify).
    - **Allowed redirection URL(s)**: the Shopify redirect URI.
    - **Use legacy install flow**: off.
 3. Click **Release**.
@@ -281,6 +281,7 @@ Adlyfy asks for the `adwords` scope plus the user's basic profile and email.
 | --- | --- | --- |
 | Client ID | Settings, Credentials | Yes |
 | Client secret | Settings, Credentials | Yes |
+| Install link | Your own page for [installs that start at Shopify](/docs/shopify#installs-that-start-at-shopify) | No |
 
 Adlyfy asks for the scopes of the app's released version. When you release a version with more scopes, merchants approve them the next time they open your app or connect.
 
@@ -540,6 +541,32 @@ curl -X POST "https://qa.api.adlyfy.dev/api/v1/ads-accounts/activate" \
 ```
 
 An active store counts in your plan like any other active account. One external user holds one store: connecting another store replaces the first, and a store belongs to one external user at a time.
+
+## Installs that start at Shopify [#installs-that-start-at-shopify]
+
+A Shopify app has one **App URL**. Shopify opens it after an install in the App Store, and each time a merchant clicks your app in their admin, whichever of your environments they came from. Point it at your product directly, or let Adlyfy take it and send each merchant to the right place.
+
+1. In the Adlyfy portal, open your Shopify app, press **Replace Credentials** and set **Install link**: the page of your product that takes over.
+2. Copy the **App URL** shown on the same page into a new version of your app in the Dev Dashboard, and release it.
+
+Adlyfy checks Shopify's signature and passes the merchant on to your install link with Shopify's query unchanged (`shop`, `hmac`, `host`, `timestamp`). Nothing is connected yet: check `hmac` with your client secret, sign the merchant in to your product, then go on with [step 2](#2-get-the-sign-in-link).
+
+### Send a merchant back to another address [#send-a-merchant-back-to-another-address]
+
+To bring a merchant back to a test environment, or to any page other than the install link, send them to Shopify through Adlyfy with a signed note:
+
+```js
+const payload = Buffer.from(JSON.stringify({
+  to: "https://staging.yourapp.com/shopify/start",  // where the merchant comes back
+  next: "https://apps.shopify.com/your-app",        // the Shopify page to open now
+  exp: Math.floor(Date.now() / 1000) + 15 * 60,     // Unix seconds
+})).toString("base64url")
+const signature = createHmac("sha256", SHOPIFY_CLIENT_SECRET).update(payload).digest("base64url")
+
+redirect(`${APP_URL}/start?note=${payload}.${signature}`)
+```
+
+`APP_URL` is the one from the portal. Adlyfy keeps the note in the merchant's browser until Shopify opens the app, uses it once, and then sends them to `to` instead of the install link. `to` is an `https` address without a query; `http://localhost` works too. `next` is a page of Shopify: on `apps.shopify.com`, `admin.shopify.com` or a store's own `myshopify.com`.
 
 ## 5. Call Shopify [#5-call-shopify]
 
