@@ -2,9 +2,12 @@
 
 Create products, set prices and stock, and make discounts in an active Shopify store. Send each request to `POST /shopify/graphql`, with the values in `variables`.
 
+
 <Callout type="warn">
 These requests change the merchant's live store. Ask for `userErrors` every time: when it is not empty, nothing was changed.
 </Callout>
+
+
 
 ## Create a product [#create-a-product]
 

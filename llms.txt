@@ -159,6 +159,41 @@ On the Free plan, deactivating an account frees that platform's active-account s
   - [Read or change a store](/llms.mdx/docs/api/shopify/ShopifyController_graphql.md): Sends one Admin GraphQL request to the connected, active store. It reaches everything your Shopify app has permission for: orders, customers, products, stock, discounts, reports. Pick an example for the common requests; the Shopify guide lists the scopes.
 
 data is Shopify's own answer: its status, a few headers and its JSON as body. A request Shopify refuses therefore comes back as success with body.errors, and a refused change with userErrors.
+  - [Storefront API: what visitors see](/llms.mdx/docs/api/shopify/ShopifyController_storefront.md): Sends one request to Shopify's [Storefront API](https://shopify.dev/docs/api/storefront): products, collections, search, carts, as a visitor of the shop sees them.
+
+It is sent with the store's token when your app has a shop-front scope (`unauthenticated_*`). Without one it is sent without a token: a shop that is open to visitors still answers for products, collections, search, pages, blogs and carts, and one behind a password answers `Online Store channel is locked.`
+
+`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).
+  - [Customer Account API: one customer's own data](/llms.mdx/docs/api/shopify/ShopifyController_customerAccount.md): Sends one request to Shopify's [Customer Account API](https://shopify.dev/docs/api/customer) as one customer of the store: profile, orders, addresses.
+
+It needs that customer's own access token, from [Shopify's sign-in for customers](https://shopify.dev/docs/storefronts/headless/building-with-the-customer-account-api/authenticate-customers), which your service runs. Adlyfy finds the store's address for this API.
+
+`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).
+  - [Partner API: your own Partner organization](/llms.mdx/docs/api/shopify/ShopifyController_partner.md): Sends one request to Shopify's [Partner API](https://shopify.dev/docs/api/partner): your organization's apps, installs, charges and payouts. No store is needed.
+
+The token is the one of a Partner API client, made in the Dev Dashboard under Organization settings, Users, Security. Shopify allows four requests a second.
+
+`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).
+  - [Shop Partners API: the Shop app's side of your app](/llms.mdx/docs/api/shopify/ShopifyController_shopPartners.md): Sends one request to Shopify's [Shop Partners API](https://shopify.dev/docs/api/shop-partners/latest): access tokens of Shop users, your app's custom data, videos.
+
+Adlyfy signs it with the client ID and secret of the Shopify app you registered in the portal. The app needs the scope `shop_app:oauth`. No store is needed, and Shopify has one version of this API only.
+
+`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).
+  - [Shop Users API: one user of the Shop app](/llms.mdx/docs/api/shopify/ShopifyController_shopUsers.md): Sends one request to Shopify's [Shop Users API](https://shopify.dev/docs/api/shop-users/latest) as one user of the Shop app: profile and your app's custom data.
+
+It needs that user's own access token, from `fetchTokensForUser` of the Shop Partners API. No store is needed, and Shopify has one version of this API only.
+
+`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).
+  - [Payments Apps API: payment sessions](/llms.mdx/docs/api/shopify/ShopifyController_paymentsApps.md): Sends one request to Shopify's [Payments Apps API](https://shopify.dev/docs/api/payments-apps) with the store's token: resolve, reject or hold payments, refunds, captures and voids.
+
+Only for an app that Shopify has [approved as a payments app](https://shopify.dev/docs/apps/build/payments/payments-extension-review); it refuses every other app.
+
+`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).
+  - [Shipping Partner Platform API: labels, rates, tracking](/llms.mdx/docs/api/shopify/ShopifyController_shippingPartner.md): Sends one request to Shopify's [Shipping Partner Platform API](https://shopify.dev/docs/api/shipping-partner-platform). Adlyfy signs it with the secret of the Shopify app you registered in the portal. No store is needed.
+
+Only for an app that Shopify has invited as a shipping partner; it refuses every other app.
+
+`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).
   - [Get the connected store](/llms.mdx/docs/api/shopify/ShopifyController_status.md): The store of this external user, its scopes, and whether the merchant must sign in again (needsReconnect). Without a store it returns connected: false. The tokens are never returned.
   - [Connect a store you signed in yourself](/llms.mdx/docs/api/shopify/ShopifyController_connect.md): For a service that runs Shopify's sign-in itself. Send either Shopify's one-time code, or the expiring token pair you hold; both must come from the Shopify app you registered in Adlyfy. The store is active at once. From then on only Adlyfy renews the pair.
 

@@ -449,9 +449,12 @@ When the status shows `connected: false`, the user revoked access or the platfor
 
 Connect a merchant's store with your own Shopify app, then read and change it through one endpoint. Adlyfy keeps the store's tokens and renews them: Shopify's access tokens last an hour.
 
+
 <Callout type="info">
 Shopify is on the QA API for now, `https://qa.api.adlyfy.dev/api/v1`. Every example on this page uses it.
 </Callout>
+
+
 
 In Adlyfy a store is an ad account: its `accountId` is the store's address, such as `your-store.myshopify.com`. You list, activate and deactivate it like the accounts of the other platforms.
 
@@ -489,9 +492,12 @@ curl -X POST "https://qa.api.adlyfy.dev/api/v1/connections" \
 
 `shop` is the `.myshopify.com` address in lower case, not the store's own domain. Merchants find it in their Shopify admin under **Settings**, **Domains**.
 
+
 <Callout type="warn">
 Open `authUrl` only for the signed-in user you made it for. When the store already has your app, Shopify asks nothing and connects at once, so whoever opens the link connects their store to that user. If someone could pass the link on, [finish the sign-in yourself](#finish-the-sign-in-yourself).
 </Callout>
+
+
 
 ## 3. Handle the return [#3-handle-the-return]
 
@@ -575,6 +581,8 @@ Two ways, on the same connection:
 - **[Ready-made routes](#ready-made-routes)** for the everyday work: orders, customers, products, stock, discounts and more. No GraphQL to write.
 - **`POST /shopify/graphql`** for anything else: one request to Shopify's [Admin GraphQL API](https://shopify.dev/docs/api/admin-graphql), which reaches everything your app has permission for.
 
+Shopify's other GraphQL APIs, such as the Storefront API and the Partner API, have [an address each](#shopifys-other-graphql-apis).
+
 ### One GraphQL request [#one-graphql-request]
 
 ```bash
@@ -639,6 +647,7 @@ curl "https://qa.api.adlyfy.dev/api/v1/shopify/orders?adAccountId=your-store.mys
 - `POST /shopify/orders/{id}/refunds` and `/capture` move money and cannot be undone. Cancelling an order refunds nothing, but voids a payment that was authorised and not yet captured; completing a draft order marks the order as paid unless the draft has payment terms.
 - The App billing routes are your app charging the store. The merchant approves a subscription or a one-time charge first; a usage charge needs no further approval.
 - To put a product into a collection or take it out, send `collectionsToJoin` or `collectionsToLeave` to `PATCH /shopify/products/{id}`.
+
 
 ### Shop [#shop]
 
@@ -799,6 +808,46 @@ curl "https://qa.api.adlyfy.dev/api/v1/shopify/orders?adAccountId=your-store.mys
 | `GET /shopify/bulk-operations/{id}` | State and result of an export |
 | `POST /shopify/bulk-operations/{id}/cancel` | Stop a running export |
 
+
+
+## Shopify's other GraphQL APIs [#shopifys-other-graphql-apis]
+
+`POST /shopify/graphql` is Shopify's Admin API. Each of the others has an address of its own and works the same way: the query goes into the body, and `data` is Shopify's answer. Adlyfy adds the sign-in it holds. A token it does not hold goes into the body as `accessToken`; it is used for that one request and never stored.
+
+| Request | What it reaches | Send with the query |
+| --- | --- | --- |
+| `POST /shopify/storefront/graphql` | [Storefront API](https://shopify.dev/docs/api/storefront): what visitors see | `adAccountId`, `apiVersion` |
+| `POST /shopify/customer-account/graphql` | [Customer Account API](https://shopify.dev/docs/api/customer): one customer's profile, orders and addresses | `adAccountId`, `apiVersion`, the customer's `accessToken` |
+| `POST /shopify/partner/graphql` | [Partner API](https://shopify.dev/docs/api/partner): your organization's apps, installs, charges and payouts | `partnerId`, `apiVersion`, your Partner API client's `accessToken` |
+| `POST /shopify/shop-partners/graphql` | [Shop Partners API](https://shopify.dev/docs/api/shop-partners/latest): the Shop app's side of your app | nothing |
+| `POST /shopify/shop-users/graphql` | [Shop Users API](https://shopify.dev/docs/api/shop-users/latest): one user of the Shop app | the user's `accessToken` |
+| `POST /shopify/payments-apps/graphql` | [Payments Apps API](https://shopify.dev/docs/api/payments-apps): payment sessions | `adAccountId`, `apiVersion` |
+| `POST /shopify/shipping-partner/graphql` | [Shipping Partner Platform API](https://shopify.dev/docs/api/shipping-partner-platform): labels, rates, tracking | `appId`, `providerId`, `apiVersion` |
+
+```bash
+curl -X POST "https://qa.api.adlyfy.dev/api/v1/shopify/storefront/graphql" \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Authorization: Bearer ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "adAccountId": "your-store.myshopify.com",
+    "apiVersion": "2026-10",
+    "query": "{ products(first: 10) { nodes { title availableForSale } } }"
+  }'
+```
+
+What each one needs at Shopify:
+
+- **Storefront**: a shop-front scope, such as `unauthenticated_read_product_listings`. Without one, only a shop that is open to visitors answers, for products, collections, search, pages, blogs and carts. When a visitor's action causes the request, send the visitor's IP address as `buyerIp`. Once an hour Adlyfy renews the store's token, and for some seconds Shopify may answer 403: send the request again.
+- **Customer Account**: the customer signs in at the store, [through your service](https://shopify.dev/docs/storefronts/headless/building-with-the-customer-account-api/authenticate-customers). Your app needs the `customer_*` scopes and access to protected customer data.
+- **Partner**: a Partner API client of your organization, made in the Dev Dashboard under **Organization settings**, **Users**, **Security**.
+- **Shop Partners and Shop Users**: the scope `shop_app:oauth`. `fetchTokensForUser` of the first gives the user's token for the second.
+- **Payments Apps and Shipping Partner Platform**: Shopify's own approval of your app. It refuses every other app.
+
+Shop Partners and Shipping Partner act for your whole app. If your app in Adlyfy is limited to a list of stores, they answer 403.
+
+
+
 ## What you can read and change [#what-you-can-read-and-change]
 
 Your app's scopes decide. You choose them in the Dev Dashboard; a merchant approves them when they connect.
@@ -930,9 +979,12 @@ Or the expiring token pair you hold:
 
 The store is active at once; step 4 is not needed. The code or pair must come from the same Shopify app you registered in Adlyfy.
 
+
 <Callout type="warn">
 From then on only Adlyfy renews the pair. Shopify keeps one live pair per store and app: if your service renews it too, one of the two loses access.
 </Callout>
+
+
 
 ## Check, disconnect or take back [#check-disconnect-or-take-back]
 
@@ -987,6 +1039,7 @@ When Shopify tells you that a merchant removed your app (`app/uninstalled`) or w
 2. In the Adlyfy portal, open your Shopify app, choose **Replace Credentials** and save the new secret. Merchants stay connected.
 3. Wait eight days, so that every store's token is renewed with the new secret. A store you use is renewed within the hour, an unused one within a week.
 4. Revoke the old secret in the Dev Dashboard.
+
 
 <Callout type="warn">
 Revoking the old secret earlier disconnects the stores that were not renewed yet. Saving another **client ID** disconnects every store: each merchant must connect again.
@@ -1687,9 +1740,12 @@ query Export($id: ID!) {
 
 Create products, set prices and stock, and make discounts in an active Shopify store. Send each request to `POST /shopify/graphql`, with the values in `variables`.
 
+
 <Callout type="warn">
 These requests change the merchant's live store. Ask for `userErrors` every time: when it is not empty, nothing was changed.
 </Callout>
+
+
 
 ## Create a product [#create-a-product]
 
@@ -25865,6 +25921,804 @@ All paths are relative to `https://api.adlyfy.dev/api/v1`. Each page has a playg
           }
         },
         "security": []
+      }
+    }
+  }
+}
+```
+
+# Storefront API: what visitors see (/docs/api/shopify/ShopifyController_storefront)
+
+```json
+{
+  "paths": {
+    "/api/v1/shopify/storefront/graphql": {
+      "post": {
+        "summary": "Storefront API: what visitors see",
+        "description": "Sends one request to Shopify's [Storefront API](https://shopify.dev/docs/api/storefront): products, collections, search, carts, as a visitor of the shop sees them.\n\nIt is sent with the store's token when your app has a shop-front scope (`unauthenticated_*`). Without one it is sent without a token: a shop that is open to visitors still answers for products, collections, search, pages, blogs and carts, and one behind a password answers `Online Store channel is locked.`\n\n`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).",
+        "operationId": "ShopifyController_storefront",
+        "tags": [
+          "Shopify"
+        ],
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Your API key.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Bearer and the access token of the external user.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "adAccountId",
+                  "apiVersion",
+                  "query"
+                ],
+                "properties": {
+                  "adAccountId": {
+                    "type": "string",
+                    "description": "The connected, active store, in lower case.",
+                    "examples": [
+                      "your-store.myshopify.com"
+                    ]
+                  },
+                  "apiVersion": {
+                    "type": "string",
+                    "description": "Shopify's API version.",
+                    "examples": [
+                      "2026-10"
+                    ]
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "One GraphQL query or mutation."
+                  },
+                  "variables": {
+                    "type": "object",
+                    "description": "Its variables.",
+                    "additionalProperties": true
+                  },
+                  "buyerIp": {
+                    "type": "string",
+                    "description": "The visitor's IP address, for a request that a visitor of the shop caused. Without it Shopify sees all visitors as one and may slow them down.",
+                    "examples": [
+                      "203.0.113.7"
+                    ]
+                  }
+                }
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "adAccountId": "your-store.myshopify.com",
+                    "apiVersion": "2026-10",
+                    "query": "query Products($first: Int!) { products(first: $first) { nodes { title availableForSale priceRange { minVariantPrice { amount currencyCode } } } } }",
+                    "variables": {
+                      "first": 10
+                    },
+                    "buyerIp": "203.0.113.7"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Shopify's answer, whatever its status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong; details says which."
+          },
+          "401": {
+            "description": "The API key or the access token of the external user is missing, wrong or expired."
+          },
+          "404": {
+            "description": "This user has no store connected."
+          },
+          "409": {
+            "description": "Another store is connected, or the store is not activated."
+          },
+          "424": {
+            "description": "The store has to sign in again."
+          },
+          "502": {
+            "description": "Shopify gave no answer. A change may or may not have been applied."
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+# Customer Account API: one customer's own data (/docs/api/shopify/ShopifyController_customerAccount)
+
+```json
+{
+  "paths": {
+    "/api/v1/shopify/customer-account/graphql": {
+      "post": {
+        "summary": "Customer Account API: one customer's own data",
+        "description": "Sends one request to Shopify's [Customer Account API](https://shopify.dev/docs/api/customer) as one customer of the store: profile, orders, addresses.\n\nIt needs that customer's own access token, from [Shopify's sign-in for customers](https://shopify.dev/docs/storefronts/headless/building-with-the-customer-account-api/authenticate-customers), which your service runs. Adlyfy finds the store's address for this API.\n\n`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).",
+        "operationId": "ShopifyController_customerAccount",
+        "tags": [
+          "Shopify"
+        ],
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Your API key.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Bearer and the access token of the external user.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "adAccountId",
+                  "apiVersion",
+                  "accessToken",
+                  "query"
+                ],
+                "properties": {
+                  "adAccountId": {
+                    "type": "string",
+                    "description": "The connected, active store, in lower case.",
+                    "examples": [
+                      "your-store.myshopify.com"
+                    ]
+                  },
+                  "apiVersion": {
+                    "type": "string",
+                    "description": "Shopify's API version.",
+                    "examples": [
+                      "2026-10"
+                    ]
+                  },
+                  "accessToken": {
+                    "type": "string",
+                    "description": "The customer's access token. Used for this request, never stored."
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "One GraphQL query or mutation."
+                  },
+                  "variables": {
+                    "type": "object",
+                    "description": "Its variables.",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "adAccountId": "your-store.myshopify.com",
+                    "apiVersion": "2026-10",
+                    "accessToken": "shcat_...",
+                    "query": "{ customer { firstName orders(first: 10) { nodes { name processedAt } } } }"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Shopify's answer, whatever its status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong; details says which."
+          },
+          "401": {
+            "description": "The API key or the access token of the external user is missing, wrong or expired."
+          },
+          "404": {
+            "description": "This user has no store connected."
+          },
+          "409": {
+            "description": "Another store is connected, or the store is not activated."
+          },
+          "502": {
+            "description": "Shopify gave no answer. A change may or may not have been applied, unless the message says that the request was not sent."
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+# Partner API: your own Partner organization (/docs/api/shopify/ShopifyController_partner)
+
+```json
+{
+  "paths": {
+    "/api/v1/shopify/partner/graphql": {
+      "post": {
+        "summary": "Partner API: your own Partner organization",
+        "description": "Sends one request to Shopify's [Partner API](https://shopify.dev/docs/api/partner): your organization's apps, installs, charges and payouts. No store is needed.\n\nThe token is the one of a Partner API client, made in the Dev Dashboard under Organization settings, Users, Security. Shopify allows four requests a second.\n\n`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).",
+        "operationId": "ShopifyController_partner",
+        "tags": [
+          "Shopify"
+        ],
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Your API key.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Bearer and the access token of the external user.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "partnerId",
+                  "apiVersion",
+                  "accessToken",
+                  "query"
+                ],
+                "properties": {
+                  "partnerId": {
+                    "type": "string",
+                    "description": "The number in the address of your Partner Dashboard.",
+                    "examples": [
+                      "1234567"
+                    ]
+                  },
+                  "apiVersion": {
+                    "type": "string",
+                    "description": "Shopify's API version.",
+                    "examples": [
+                      "2026-10"
+                    ]
+                  },
+                  "accessToken": {
+                    "type": "string",
+                    "description": "The access token of your Partner API client. Used for this request, never stored."
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "One GraphQL query or mutation."
+                  },
+                  "variables": {
+                    "type": "object",
+                    "description": "Its variables.",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "partnerId": "1234567",
+                    "apiVersion": "2026-10",
+                    "accessToken": "prtapi_...",
+                    "query": "{ transactions(first: 20, types: [APP_SUBSCRIPTION_SALE]) { edges { node { id createdAt } } } }"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Shopify's answer, whatever its status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong; details says which."
+          },
+          "401": {
+            "description": "The API key or the access token of the external user is missing, wrong or expired."
+          },
+          "502": {
+            "description": "Shopify gave no answer. A change may or may not have been applied."
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+# Shop Partners API: the Shop app's side of your app (/docs/api/shopify/ShopifyController_shopPartners)
+
+```json
+{
+  "paths": {
+    "/api/v1/shopify/shop-partners/graphql": {
+      "post": {
+        "summary": "Shop Partners API: the Shop app's side of your app",
+        "description": "Sends one request to Shopify's [Shop Partners API](https://shopify.dev/docs/api/shop-partners/latest): access tokens of Shop users, your app's custom data, videos.\n\nAdlyfy signs it with the client ID and secret of the Shopify app you registered in the portal. The app needs the scope `shop_app:oauth`. No store is needed, and Shopify has one version of this API only.\n\n`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).",
+        "operationId": "ShopifyController_shopPartners",
+        "tags": [
+          "Shopify"
+        ],
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Your API key.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Bearer and the access token of the external user.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "One GraphQL query or mutation."
+                  },
+                  "variables": {
+                    "type": "object",
+                    "description": "Its variables.",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "query": "mutation { fetchTokensForUser(publicId: \"PUBLIC_ID_OF_THE_USER\") { accessToken expiresIn tokenType scope } }"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Shopify's answer, whatever its status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong; details says which."
+          },
+          "401": {
+            "description": "The API key or the access token of the external user is missing, wrong or expired."
+          },
+          "403": {
+            "description": "You have no Shopify app registered, or your app in Adlyfy is limited to a list of stores: this API reaches beyond that list."
+          },
+          "502": {
+            "description": "Shopify gave no answer. A change may or may not have been applied."
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+# Shop Users API: one user of the Shop app (/docs/api/shopify/ShopifyController_shopUsers)
+
+```json
+{
+  "paths": {
+    "/api/v1/shopify/shop-users/graphql": {
+      "post": {
+        "summary": "Shop Users API: one user of the Shop app",
+        "description": "Sends one request to Shopify's [Shop Users API](https://shopify.dev/docs/api/shop-users/latest) as one user of the Shop app: profile and your app's custom data.\n\nIt needs that user's own access token, from `fetchTokensForUser` of the Shop Partners API. No store is needed, and Shopify has one version of this API only.\n\n`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).",
+        "operationId": "ShopifyController_shopUsers",
+        "tags": [
+          "Shopify"
+        ],
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Your API key.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Bearer and the access token of the external user.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "accessToken",
+                  "query"
+                ],
+                "properties": {
+                  "accessToken": {
+                    "type": "string",
+                    "description": "The Shop user's access token. Used for this request, never stored."
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "One GraphQL query or mutation."
+                  },
+                  "variables": {
+                    "type": "object",
+                    "description": "Its variables.",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "accessToken": "USER_ACCESS_TOKEN",
+                    "query": "{ user { sub name email } }"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Shopify's answer, whatever its status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong; details says which."
+          },
+          "401": {
+            "description": "The API key or the access token of the external user is missing, wrong or expired."
+          },
+          "502": {
+            "description": "Shopify gave no answer. A change may or may not have been applied."
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+# Payments Apps API: payment sessions (/docs/api/shopify/ShopifyController_paymentsApps)
+
+```json
+{
+  "paths": {
+    "/api/v1/shopify/payments-apps/graphql": {
+      "post": {
+        "summary": "Payments Apps API: payment sessions",
+        "description": "Sends one request to Shopify's [Payments Apps API](https://shopify.dev/docs/api/payments-apps) with the store's token: resolve, reject or hold payments, refunds, captures and voids.\n\nOnly for an app that Shopify has [approved as a payments app](https://shopify.dev/docs/apps/build/payments/payments-extension-review); it refuses every other app.\n\n`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).",
+        "operationId": "ShopifyController_paymentsApps",
+        "tags": [
+          "Shopify"
+        ],
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Your API key.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Bearer and the access token of the external user.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "adAccountId",
+                  "apiVersion",
+                  "query"
+                ],
+                "properties": {
+                  "adAccountId": {
+                    "type": "string",
+                    "description": "The connected, active store, in lower case.",
+                    "examples": [
+                      "your-store.myshopify.com"
+                    ]
+                  },
+                  "apiVersion": {
+                    "type": "string",
+                    "description": "Shopify's API version.",
+                    "examples": [
+                      "2026-10"
+                    ]
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "One GraphQL query or mutation."
+                  },
+                  "variables": {
+                    "type": "object",
+                    "description": "Its variables.",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "adAccountId": "your-store.myshopify.com",
+                    "apiVersion": "2026-10",
+                    "query": "mutation Resolve($id: ID!) { paymentSessionResolve(id: $id) { paymentSession { id } userErrors { field message } } }",
+                    "variables": {
+                      "id": "gid://shopify/PaymentSession/PAYMENT_SESSION_ID"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Shopify's answer, whatever its status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong; details says which."
+          },
+          "401": {
+            "description": "The API key or the access token of the external user is missing, wrong or expired."
+          },
+          "404": {
+            "description": "This user has no store connected."
+          },
+          "409": {
+            "description": "Another store is connected, or the store is not activated."
+          },
+          "424": {
+            "description": "The store has to sign in again."
+          },
+          "502": {
+            "description": "Shopify gave no answer. A change may or may not have been applied."
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+# Shipping Partner Platform API: labels, rates, tracking (/docs/api/shopify/ShopifyController_shippingPartner)
+
+```json
+{
+  "paths": {
+    "/api/v1/shopify/shipping-partner/graphql": {
+      "post": {
+        "summary": "Shipping Partner Platform API: labels, rates, tracking",
+        "description": "Sends one request to Shopify's [Shipping Partner Platform API](https://shopify.dev/docs/api/shipping-partner-platform). Adlyfy signs it with the secret of the Shopify app you registered in the portal. No store is needed.\n\nOnly for an app that Shopify has invited as a shipping partner; it refuses every other app.\n\n`data` is Shopify's own answer: `status`, `headers` and `body`. See the [Shopify guide](/docs/shopify#shopifys-other-graphql-apis).",
+        "operationId": "ShopifyController_shippingPartner",
+        "tags": [
+          "Shopify"
+        ],
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "description": "Your API key.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Bearer and the access token of the external user.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "appId",
+                  "providerId",
+                  "apiVersion",
+                  "query"
+                ],
+                "properties": {
+                  "appId": {
+                    "type": "string",
+                    "description": "Your app's number, the last one in its address in the Dev Dashboard. Not its client ID.",
+                    "examples": [
+                      "12344"
+                    ]
+                  },
+                  "providerId": {
+                    "type": "string",
+                    "description": "The provider ID that Shopify's shipping team gave you.",
+                    "examples": [
+                      "42"
+                    ]
+                  },
+                  "apiVersion": {
+                    "type": "string",
+                    "description": "Shopify's API version.",
+                    "examples": [
+                      "2026-10"
+                    ]
+                  },
+                  "query": {
+                    "type": "string",
+                    "description": "One GraphQL query or mutation."
+                  },
+                  "variables": {
+                    "type": "object",
+                    "description": "Its variables.",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "appId": "12344",
+                    "providerId": "42",
+                    "apiVersion": "2026-10",
+                    "query": "{ appCarriers(first: 20) { edges { node { id carrier { id name } } } } }"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Shopify's answer, whatever its status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or wrong; details says which."
+          },
+          "401": {
+            "description": "The API key or the access token of the external user is missing, wrong or expired."
+          },
+          "403": {
+            "description": "You have no Shopify app registered, or your app in Adlyfy is limited to a list of stores: this API reaches beyond that list."
+          },
+          "502": {
+            "description": "Shopify gave no answer. A change may or may not have been applied."
+          }
+        }
       }
     }
   }
