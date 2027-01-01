@@ -2,12 +2,9 @@
 
 Connect a merchant's store with your own Shopify app, then read and change it through one endpoint. Adlyfy keeps the store's tokens and renews them: Shopify's access tokens last an hour.
 
-
 <Callout type="info">
 Shopify is on the QA API for now, `https://qa.api.adlyfy.dev/api/v1`. Every example on this page uses it.
 </Callout>
-
-
 
 In Adlyfy a store is an ad account: its `accountId` is the store's address, such as `your-store.myshopify.com`. You list, activate and deactivate it like the accounts of the other platforms.
 
@@ -45,12 +42,9 @@ curl -X POST "https://qa.api.adlyfy.dev/api/v1/connections" \
 
 `shop` is the `.myshopify.com` address in lower case, not the store's own domain. Merchants find it in their Shopify admin under **Settings**, **Domains**.
 
-
 <Callout type="warn">
 Open `authUrl` only for the signed-in user you made it for. When the store already has your app, Shopify asks nothing and connects at once, so whoever opens the link connects their store to that user. If someone could pass the link on, [finish the sign-in yourself](#finish-the-sign-in-yourself).
 </Callout>
-
-
 
 ## 3. Handle the return [#3-handle-the-return]
 
@@ -134,8 +128,6 @@ Two ways, on the same connection:
 - **[Ready-made routes](#ready-made-routes)** for the everyday work: orders, customers, products, stock, discounts and more. No GraphQL to write.
 - **`POST /shopify/graphql`** for anything else: one request to Shopify's [Admin GraphQL API](https://shopify.dev/docs/api/admin-graphql), which reaches everything your app has permission for.
 
-Shopify's other GraphQL APIs, such as the Storefront API and the Partner API, have [an address each](#shopifys-other-graphql-apis).
-
 ### One GraphQL request [#one-graphql-request]
 
 ```bash
@@ -200,7 +192,6 @@ curl "https://qa.api.adlyfy.dev/api/v1/shopify/orders?adAccountId=your-store.mys
 - `POST /shopify/orders/{id}/refunds` and `/capture` move money and cannot be undone. Cancelling an order refunds nothing, but voids a payment that was authorised and not yet captured; completing a draft order marks the order as paid unless the draft has payment terms.
 - The App billing routes are your app charging the store. The merchant approves a subscription or a one-time charge first; a usage charge needs no further approval.
 - To put a product into a collection or take it out, send `collectionsToJoin` or `collectionsToLeave` to `PATCH /shopify/products/{id}`.
-
 
 ### Shop [#shop]
 
@@ -361,46 +352,6 @@ curl "https://qa.api.adlyfy.dev/api/v1/shopify/orders?adAccountId=your-store.mys
 | `GET /shopify/bulk-operations/{id}` | State and result of an export |
 | `POST /shopify/bulk-operations/{id}/cancel` | Stop a running export |
 
-
-
-## Shopify's other GraphQL APIs [#shopifys-other-graphql-apis]
-
-`POST /shopify/graphql` is Shopify's Admin API. Each of the others has an address of its own and works the same way: the query goes into the body, and `data` is Shopify's answer. Adlyfy adds the sign-in it holds. A token it does not hold goes into the body as `accessToken`; it is used for that one request and never stored.
-
-| Request | What it reaches | Send with the query |
-| --- | --- | --- |
-| `POST /shopify/storefront/graphql` | [Storefront API](https://shopify.dev/docs/api/storefront): what visitors see | `adAccountId`, `apiVersion` |
-| `POST /shopify/customer-account/graphql` | [Customer Account API](https://shopify.dev/docs/api/customer): one customer's profile, orders and addresses | `adAccountId`, `apiVersion`, the customer's `accessToken` |
-| `POST /shopify/partner/graphql` | [Partner API](https://shopify.dev/docs/api/partner): your organization's apps, installs, charges and payouts | `partnerId`, `apiVersion`, your Partner API client's `accessToken` |
-| `POST /shopify/shop-partners/graphql` | [Shop Partners API](https://shopify.dev/docs/api/shop-partners/latest): the Shop app's side of your app | nothing |
-| `POST /shopify/shop-users/graphql` | [Shop Users API](https://shopify.dev/docs/api/shop-users/latest): one user of the Shop app | the user's `accessToken` |
-| `POST /shopify/payments-apps/graphql` | [Payments Apps API](https://shopify.dev/docs/api/payments-apps): payment sessions | `adAccountId`, `apiVersion` |
-| `POST /shopify/shipping-partner/graphql` | [Shipping Partner Platform API](https://shopify.dev/docs/api/shipping-partner-platform): labels, rates, tracking | `appId`, `providerId`, `apiVersion` |
-
-```bash
-curl -X POST "https://qa.api.adlyfy.dev/api/v1/shopify/storefront/graphql" \
-  -H "x-api-key: YOUR_API_KEY" \
-  -H "Authorization: Bearer ACCESS_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "adAccountId": "your-store.myshopify.com",
-    "apiVersion": "2026-10",
-    "query": "{ products(first: 10) { nodes { title availableForSale } } }"
-  }'
-```
-
-What each one needs at Shopify:
-
-- **Storefront**: a shop-front scope, such as `unauthenticated_read_product_listings`. Without one, only a shop that is open to visitors answers, for products, collections, search, pages, blogs and carts. When a visitor's action causes the request, send the visitor's IP address as `buyerIp`. Once an hour Adlyfy renews the store's token, and for some seconds Shopify may answer 403: send the request again.
-- **Customer Account**: the customer signs in at the store, [through your service](https://shopify.dev/docs/storefronts/headless/building-with-the-customer-account-api/authenticate-customers). Your app needs the `customer_*` scopes and access to protected customer data.
-- **Partner**: a Partner API client of your organization, made in the Dev Dashboard under **Organization settings**, **Users**, **Security**.
-- **Shop Partners and Shop Users**: the scope `shop_app:oauth`. `fetchTokensForUser` of the first gives the user's token for the second.
-- **Payments Apps and Shipping Partner Platform**: Shopify's own approval of your app. It refuses every other app.
-
-Shop Partners and Shipping Partner act for your whole app. If your app in Adlyfy is limited to a list of stores, they answer 403.
-
-
-
 ## What you can read and change [#what-you-can-read-and-change]
 
 Your app's scopes decide. You choose them in the Dev Dashboard; a merchant approves them when they connect.
@@ -532,12 +483,9 @@ Or the expiring token pair you hold:
 
 The store is active at once; step 4 is not needed. The code or pair must come from the same Shopify app you registered in Adlyfy.
 
-
 <Callout type="warn">
 From then on only Adlyfy renews the pair. Shopify keeps one live pair per store and app: if your service renews it too, one of the two loses access.
 </Callout>
-
-
 
 ## Check, disconnect or take back [#check-disconnect-or-take-back]
 
@@ -592,7 +540,6 @@ When Shopify tells you that a merchant removed your app (`app/uninstalled`) or w
 2. In the Adlyfy portal, open your Shopify app, choose **Replace Credentials** and save the new secret. Merchants stay connected.
 3. Wait eight days, so that every store's token is renewed with the new secret. A store you use is renewed within the hour, an unused one within a week.
 4. Revoke the old secret in the Dev Dashboard.
-
 
 <Callout type="warn">
 Revoking the old secret earlier disconnects the stores that were not renewed yet. Saving another **client ID** disconnects every store: each merchant must connect again.
